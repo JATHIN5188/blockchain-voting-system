@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Public Key - Blockchain Voting</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+        }
+        .card {
+            background: white;
+            padding: 40px;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+        h1 {
+            color: #667eea;
+            text-align: center;
+            margin-bottom: 20px;
+        }
+        .subtitle {
+            text-align: center;
+            color: #666;
+            margin-bottom: 30px;
+        }
+        .key-container {
+            background: #f8f9ff;
+            padding: 20px;
+            border-radius: 10px;
+            border: 2px solid #667eea;
+            margin-bottom: 20px;
+        }
+        .key-text {
+            font-family: 'Courier New', monospace;
+            font-size: 12px;
+            word-break: break-all;
+            white-space: pre-wrap;
+            color: #333;
+            line-height: 1.6;
+        }
+        .copy-btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s;
+            display: block;
+            margin: 0 auto;
+        }
+        .copy-btn:hover {
+            transform: translateY(-2px);
+        }
+        .message {
+            text-align: center;
+            padding: 10px;
+            margin-top: 15px;
+            border-radius: 8px;
+            display: none;
+        }
+        .message.show {
+            display: block;
+        }
+        .success {
+            background: #d4edda;
+            color: #155724;
+        }
+        .info-box {
+            background: #e7f3ff;
+            padding: 20px;
+            border-radius: 10px;
+            border-left: 4px solid #667eea;
+            margin-bottom: 20px;
+        }
+        .info-box h3 {
+            color: #667eea;
+            margin-bottom: 10px;
+        }
+        .info-box p {
+            color: #666;
+            line-height: 1.6;
+        }
+        .back-link {
+            display: block;
+            text-align: center;
+            margin-top: 20px;
+            color: white;
+            text-decoration: none;
+            font-weight: 600;
+        }
+        .back-link:hover {
+            text-decoration: underline;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="card">
+            <h1>🔑 System Public Key</h1>
+            <p class="subtitle">RSA-2048 Public Key for Vote Verification</p>
+            
+            <div class="info-box">
+                <h3>What is this?</h3>
+                <p>This is the public key used to verify digital signatures on all votes in the blockchain. It ensures that votes are authentic and have not been tampered with.</p>
+            </div>
+            
+            <div class="key-container">
+                <div class="key-text" id="publicKey">Loading public key...</div>
+            </div>
+            
+            <button class="copy-btn" onclick="copyKey()">
+                📋 Copy to Clipboard
+            </button>
+            
+            <div class="message" id="message"></div>
+        </div>
+        
+        <a href="/" class="back-link">← Back to Home</a>
+    </div>
+
+    <script>
+        let publicKeyText = '';
+        
+        async function loadPublicKey() {
+            try {
+                const response = await fetch('/api/public_key');
+                const data = await response.json();
+                
+                if (data.public_key) {
+                    publicKeyText = data.public_key;
+                    document.getElementById('publicKey').textContent = data.public_key;
+                } else {
+                    document.getElementById('publicKey').textContent = 'Error loading public key';
+                }
+            } catch (error) {
+                document.getElementById('publicKey').textContent = 'Error: ' + error.message;
+            }
+        }
+        
+        function copyKey() {
+            const messageDiv = document.getElementById('message');
+            
+            // Create temporary textarea
+            const textarea = document.createElement('textarea');
+            textarea.value = publicKeyText;
+            document.body.appendChild(textarea);
+            textarea.select();
+            
+            try {
+                document.execCommand('copy');
+                messageDiv.className = 'message success show';
+                messageDiv.textContent = '✅ Public key copied to clipboard!';
+                
+                setTimeout(() => {
+                    messageDiv.classList.remove('show');
+                }, 3000);
+            } catch (error) {
+                messageDiv.className = 'message show';
+                messageDiv.style.background = '#f8d7da';
+                messageDiv.style.color = '#721c24';
+                messageDiv.textContent = '❌ Failed to copy';
+            }
+            
+            document.body.removeChild(textarea);
+        }
+        
+        // Load public key on page load
+        loadPublicKey();
+    </script>
+</body>
+</html>

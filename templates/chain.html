@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Blockchain - View Chain</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+        }
+        h1 {
+            color: white;
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        .block {
+            background: white;
+            padding: 25px;
+            border-radius: 15px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+            margin-bottom: 20px;
+        }
+        .block-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid #667eea;
+        }
+        .block-number {
+            font-size: 24px;
+            font-weight: bold;
+            color: #667eea;
+        }
+        .block-info {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-bottom: 15px;
+        }
+        .info-item {
+            background: #f8f9ff;
+            padding: 12px;
+            border-radius: 8px;
+        }
+        .info-label {
+            font-weight: 600;
+            color: #667eea;
+            font-size: 14px;
+            margin-bottom: 5px;
+        }
+        .info-value {
+            color: #333;
+            word-break: break-all;
+            font-family: monospace;
+            font-size: 13px;
+        }
+        .votes {
+            margin-top: 15px;
+        }
+        .vote-item {
+            background: #e8f0fe;
+            padding: 10px;
+            border-radius: 8px;
+            margin-bottom: 8px;
+            border-left: 4px solid #667eea;
+        }
+        .back-link {
+            display: inline-block;
+            margin-top: 20px;
+            color: white;
+            text-decoration: none;
+            font-weight: 600;
+            background: rgba(255,255,255,0.2);
+            padding: 10px 20px;
+            border-radius: 8px;
+        }
+        .back-link:hover {
+            background: rgba(255,255,255,0.3);
+        }
+        .refresh-btn {
+            background: white;
+            color: #667eea;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>⛓️ Blockchain Viewer</h1>
+        
+        <div style="text-align: center; margin-bottom: 20px;">
+            <button class="refresh-btn" onclick="location.reload()">🔄 Refresh</button>
+        </div>
+        
+        <div id="blockchain"></div>
+        
+        <a href="/" class="back-link">← Back to Home</a>
+    </div>
+
+    <script>
+        async function loadBlockchain() {
+            try {
+                const response = await fetch('/api/chain');
+                const data = await response.json();
+                const blockchainDiv = document.getElementById('blockchain');
+                
+                blockchainDiv.innerHTML = '';
+                
+                data.chain.forEach((block, index) => {
+                    const blockDiv = document.createElement('div');
+                    blockDiv.className = 'block';
+                    
+                    let votesHTML = '';
+                    if (block.votes && block.votes.length > 0) {
+                        votesHTML = '<div class="votes"><div class="info-label">Votes:</div>';
+                        block.votes.forEach(vote => {
+                            votesHTML += `<div class="vote-item">Voter: ${vote.voter_id} → Candidate: ${vote.candidate_id}</div>`;
+                        });
+                        votesHTML += '</div>';
+                    }
+                    
+                    blockDiv.innerHTML = `
+                        <div class="block-header">
+                            <div class="block-number">Block #${block.index}</div>
+                            <div style="color: #999; font-size: 14px;">${new Date(block.timestamp * 1000).toLocaleString()}</div>
+                        </div>
+                        <div class="block-info">
+                            <div class="info-item">
+                                <div class="info-label">Hash</div>
+                                <div class="info-value">${block.hash}</div>
+                            </div>
+                            <div class="info-item">
+                                <div class="info-label">Previous Hash</div>
+                                <div class="info-value">${block.previous_hash}</div>
+                            </div>
+                            <div class="info-item">
+                                <div class="info-label">Proof</div>
+                                <div class="info-value">${block.proof}</div>
+                            </div>
+                        </div>
+                        ${votesHTML}
+                    `;
+                    
+                    blockchainDiv.appendChild(blockDiv);
+                });
+            } catch (error) {
+                document.getElementById('blockchain').innerHTML = `<div class="block"><p style="color: red;">Error loading blockchain: ${error.message}</p></div>`;
+            }
+        }
+        
+        loadBlockchain();
+    </script>
+</body>
+</html>

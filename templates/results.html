@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Voting Results</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+        }
+        .card {
+            background: white;
+            padding: 40px;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+        h1 {
+            color: #667eea;
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        .result-item {
+            display: flex;
+            align-items: center;
+            margin-bottom: 20px;
+            padding: 20px;
+            background: #f8f9ff;
+            border-radius: 10px;
+            border-left: 5px solid #667eea;
+        }
+        .candidate-name {
+            flex: 1;
+            font-size: 20px;
+            font-weight: 600;
+            color: #333;
+        }
+        .vote-count {
+            font-size: 32px;
+            font-weight: bold;
+            color: #667eea;
+            margin-right: 15px;
+        }
+        .vote-bar {
+            flex: 2;
+            height: 30px;
+            background: #e0e0e0;
+            border-radius: 15px;
+            overflow: hidden;
+            margin: 0 15px;
+        }
+        .vote-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #667eea 0%, #764ba2 100%);
+            transition: width 0.5s;
+        }
+        .total-votes {
+            text-align: center;
+            font-size: 20px;
+            color: #666;
+            margin-top: 30px;
+            padding-top: 20px;
+            border-top: 2px solid #e0e0e0;
+        }
+        .back-link {
+            display: block;
+            text-align: center;
+            margin-top: 20px;
+            color: white;
+            text-decoration: none;
+            font-weight: 600;
+        }
+        .back-link:hover {
+            text-decoration: underline;
+        }
+        .no-votes {
+            text-align: center;
+            color: #999;
+            padding: 40px;
+        }
+        .refresh-btn {
+            display: block;
+            margin: 20px auto 0;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+        .loading {
+            text-align: center;
+            padding: 40px;
+            color: #666;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="card">
+            <h1>📊 Voting Results</h1>
+            <div id="results">
+                <div class="loading">Loading results...</div>
+            </div>
+            <button class="refresh-btn" onclick="location.reload()">🔄 Refresh Results</button>
+        </div>
+        
+        <a href="/" class="back-link">← Back to Home</a>
+    </div>
+
+    <script>
+        async function loadResults() {
+            try {
+                const response = await fetch('/api/results');
+                
+                if (!response.ok) {
+                    throw new Error('Failed to fetch results');
+                }
+                
+                const data = await response.json();
+                const resultsDiv = document.getElementById('results');
+                
+                if (!data.results || Object.keys(data.results).length === 0) {
+                    resultsDiv.innerHTML = '<div class="no-votes">No votes have been mined yet. <br><br><a href="/vote" style="color: #667eea; font-weight: 600;">Cast a vote</a> then <a href="/mine" style="color: #667eea; font-weight: 600;">mine the block</a>!</div>';
+                    return;
+                }
+                
+                const totalVotes = data.total_votes || 0;
+                let html = '';
+                
+                const sortedResults = Object.entries(data.results).sort((a, b) => b[1] - a[1]);
+                
+                sortedResults.forEach(function(item) {
+                    const candidate = item[0];
+                    const votes = item[1];
+                    const percentage = totalVotes > 0 ? (votes / totalVotes * 100) : 0;
+                    
+                    html += '<div class="result-item">';
+                    html += '<div class="candidate-name">' + candidate.charAt(0).toUpperCase() + candidate.slice(1) + '</div>';
+                    html += '<div class="vote-bar"><div class="vote-fill" style="width: ' + percentage + '%"></div></div>';
+                    html += '<div class="vote-count">' + votes + '</div>';
+                    html += '</div>';
+                });
+                
+                html += '<div class="total-votes">Total Votes: <strong>' + totalVotes + '</strong></div>';
+                resultsDiv.innerHTML = html;
+                
+            } catch (error) {
+                console.error('Error:', error);
+                document.getElementById('results').innerHTML = '<div class="no-votes" style="color: red;">Error loading results: ' + error.message + '<br><br>Make sure you have mined some votes first.</div>';
+            }
+        }
+        
+        loadResults();
+    </script>
+</body>
+</html>

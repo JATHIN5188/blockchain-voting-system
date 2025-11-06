@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Validate Blockchain</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        .container {
+            max-width: 700px;
+            margin: 0 auto;
+        }
+        .card {
+            background: white;
+            padding: 40px;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            text-align: center;
+        }
+        h1 {
+            color: #667eea;
+            margin-bottom: 20px;
+        }
+        .subtitle {
+            color: #666;
+            margin-bottom: 30px;
+        }
+        .validate-btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 15px 40px;
+            border-radius: 8px;
+            font-size: 18px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+        .validate-btn:hover {
+            transform: translateY(-2px);
+        }
+        .result {
+            margin-top: 30px;
+            padding: 30px;
+            border-radius: 10px;
+            display: none;
+        }
+        .result.show {
+            display: block;
+        }
+        .valid {
+            background: #d4edda;
+            border: 2px solid #28a745;
+        }
+        .invalid {
+            background: #f8d7da;
+            border: 2px solid #dc3545;
+        }
+        .result-icon {
+            font-size: 64px;
+            margin-bottom: 20px;
+        }
+        .result-text {
+            font-size: 24px;
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+        .result-message {
+            font-size: 16px;
+            color: #666;
+        }
+        .back-link {
+            display: inline-block;
+            margin-top: 20px;
+            color: white;
+            text-decoration: none;
+            font-weight: 600;
+        }
+        .back-link:hover {
+            text-decoration: underline;
+        }
+        .loading {
+            display: none;
+            margin: 20px 0;
+        }
+        .loading.active {
+            display: block;
+        }
+        .spinner {
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #667eea;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto;
+        }
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="card">
+            <h1>✅ Validate Blockchain</h1>
+            <p class="subtitle">Verify the integrity of the entire blockchain</p>
+            
+            <button class="validate-btn" onclick="validateChain()">
+                Validate Now
+            </button>
+            
+            <div class="loading" id="loading">
+                <div class="spinner"></div>
+                <p style="margin-top: 15px; color: #666;">Validating blockchain...</p>
+            </div>
+            
+            <div class="result" id="result">
+                <div class="result-icon" id="resultIcon"></div>
+                <div class="result-text" id="resultText"></div>
+                <div class="result-message" id="resultMessage"></div>
+            </div>
+        </div>
+        
+        <a href="/" class="back-link">← Back to Home</a>
+    </div>
+
+    <script>
+        async function validateChain() {
+            const loading = document.getElementById('loading');
+            const result = document.getElementById('result');
+            const resultIcon = document.getElementById('resultIcon');
+            const resultText = document.getElementById('resultText');
+            const resultMessage = document.getElementById('resultMessage');
+            
+            // Show loading
+            loading.classList.add('active');
+            result.classList.remove('show', 'valid', 'invalid');
+            
+            try {
+                const response = await fetch('/api/validate');
+                const data = await response.json();
+                
+                // Hide loading
+                loading.classList.remove('active');
+                
+                // Show result
+                result.classList.add('show');
+                
+                if (data.valid) {
+                    result.classList.add('valid');
+                    resultIcon.textContent = '✅';
+                    resultText.textContent = 'Blockchain is Valid!';
+                    resultText.style.color = '#28a745';
+                    resultMessage.textContent = 'All blocks are properly linked and signatures are verified. The blockchain has not been tampered with.';
+                } else {
+                    result.classList.add('invalid');
+                    resultIcon.textContent = '❌';
+                    resultText.textContent = 'Blockchain is Invalid!';
+                    resultText.style.color = '#dc3545';
+                    resultMessage.textContent = 'The blockchain has been compromised. One or more blocks have been tampered with.';
+                }
+            } catch (error) {
+                loading.classList.remove('active');
+                result.classList.add('show', 'invalid');
+                resultIcon.textContent = '⚠️';
+                resultText.textContent = 'Error';
+                resultText.style.color = '#dc3545';
+                resultMessage.textContent = 'Could not validate blockchain: ' + error.message;
+            }
+        }
+        
+        // Auto-validate on page load
+        validateChain();
+    </script>
+</body>
+</html>
